@@ -66,7 +66,8 @@ section.list>p{color:var(--soft);margin:0 0 14px}
 .saved .x:hover{background:var(--mist)}
 .cal{margin-top:48px;background:var(--pine);border-radius:26px;padding:clamp(16px,3vw,28px);color:#fff}
 .cal h2{font-size:clamp(28px,4vw,38px)}
-.cal>p{margin:6px 0 16px;opacity:.92}
+.cal>p{margin:6px 0 10px;opacity:.92}
+.cal>p.save-note{font-size:14px;background:rgba(255,255,255,.12);border-radius:12px;padding:10px 14px;margin-bottom:16px;opacity:1}
 .set{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr);gap:10px;margin-bottom:12px}
 @media(max-width:640px){.set{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.set .nm{grid-column:1/-1}}
 .set label{font-weight:800;font-size:13px;display:block;margin-bottom:4px}
@@ -138,7 +139,8 @@ footer{text-align:center;color:var(--soft);font-size:13px;padding:0 16px 32px}
 <div class="msg" id="msg"></div>
 </article></div>
 <section class="cal" id="calsec" data-view="calendar"><h2>Make your own elf calendar</h2>
-<p>Plan an idea for every night, tick off props as you buy them and download the elf's notes ready to print. Saved on this device.</p>
+<p>Plan an idea for every night, tick off props as you buy them and download the elf's notes ready to print.</p>
+<p class="save-note">No sign-up needed: your calendar saves automatically in this browser on this device. It won't show on another phone or computer, and it will be lost if you clear your browser history or use a private/incognito tab.</p>
 <div class="set"><div class="nm"><label for="cNames">Kids' names (for the notes)</label><input type="text" id="cNames" placeholder="e.g. Amelia and Jack"></div>
 <div><label for="cStart">First night</label><input type="date" id="cStart"></div><div><label for="cEnd">Last night</label><input type="date" id="cEnd"></div></div>
 <div class="bar"><button class="btn w" id="fill" type="button">Fill empty nights for me</button><button class="btn" id="dl" type="button">Download printable notes</button><button class="btn" id="clr" type="button">Clear calendar</button></div>
