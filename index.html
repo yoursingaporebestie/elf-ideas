@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Elf Idea Generator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Grandstander:wght@700;800&family=Nunito:wght@400;600;700;800&family=Patrick+Hand&display=swap" rel="stylesheet">
+<style>
+/* VOICE: cheeky, cosy, quick to use at 10pm when you've forgotten the elf
+   IDEA: a festive gift tag pulled from Santa's sack — one idea per pull
+   PICTURE: the big idea tag with its handwritten elf note, front and centre
+   COLOUR and TYPE: elf red field, pine green, snow white, gold; Grandstander + Nunito + Patrick Hand for elf notes
+   LAYOUT: red band with the generator, filter chips, idea tag; then saved list and the full idea bank */
+:root{color-scheme:light dark;
+--bg:light-dark(#fbf7f1,#0f1d16);--ink:light-dark(#1d2a22,#f3eee6);--soft:light-dark(#5d6b62,#b8c4bb);
+--red:#c4202f;--band:light-dark(#b81d2b,#7d1520);--pine:light-dark(#1f5c3a,#3a8a5d);--gold:#f2b705;
+--card:light-dark(#ffffff,#16291f);--line:light-dark(#e6ddd0,#29443a);--mist:light-dark(#eef5ef,#1b3427);--paper:light-dark(#fffbea,#22301f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Grandstander,Nunito,sans-serif;line-height:1.05;margin:0;text-wrap:balance}
+.top{background:var(--band);color:#fff;padding:clamp(24px,4vw,48px) max(5vw,16px) clamp(40px,5vw,56px);position:relative;overflow:hidden;text-align:center}
+.top h1{font-size:clamp(34px,5.4vw,52px)}
+.top p{margin:8px auto 0;max-width:52ch;opacity:.93}
+.snow{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:.3}
+.top::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:28px;background:radial-gradient(circle at 14px 0,transparent 13px,var(--bg) 14px) 0 0/28px 28px repeat-x}
+.wrap{max-width:1000px;margin:22px auto 0;padding:0 max(4vw,14px) 56px;position:relative}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;margin-bottom:26px}
+.chips .fl{font-weight:800;font-size:14px;color:var(--soft);width:100%;text-align:center;margin-bottom:-2px}
+.chip{font:700 15px Nunito,sans-serif;border:2px solid rgba(255,255,255,.7);background:rgba(255,255,255,.12);color:#fff;border-radius:999px;padding:8px 16px;min-height:44px;cursor:pointer}
+.chip.lt{border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-size:14px;padding:6px 14px;min-height:40px}.chip.lt[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
+.chip[aria-pressed=true]{background:#fff;color:var(--band);border-color:#fff}
+.tag{background:var(--card);border-radius:26px;box-shadow:0 14px 40px rgba(0,0,0,.18);padding:clamp(20px,3.5vw,36px);position:relative;border:1px solid var(--line)}
+.tag::before{content:"";position:absolute;top:-14px;left:50%;width:28px;height:28px;margin-left:-14px;border-radius:50%;background:var(--bg);border:4px solid var(--gold)}
+.meta{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-bottom:10px}
+.pill{font-size:13px;font-weight:800;border-radius:999px;padding:3px 11px;background:var(--mist);color:var(--pine);white-space:nowrap}
+.tag h2{font-size:clamp(30px,4.4vw,44px);text-align:center;color:var(--red);margin:4px 0 14px}
+.cols{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:22px}
+@media(max-width:700px){.cols{grid-template-columns:minmax(0,1fr)}}
+.lab{font-weight:800;font-size:14px;color:var(--pine);margin:0 0 6px}
+.scene{margin:0 0 16px;font-size:17px}
+.props{margin:0;padding-left:20px}
+.props li{margin-bottom:3px}
+.note{background:var(--paper);border-radius:14px;padding:16px 18px;font:22px/1.3 "Patrick Hand",cursive;transform:rotate(-1deg);box-shadow:0 4px 0 var(--line);white-space:pre-line}
+.acts{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:22px}
+.btn{font:800 16px Nunito,sans-serif;border:0;border-radius:999px;padding:12px 22px;min-height:48px;cursor:pointer;background:var(--mist);color:var(--ink)}
+.btn.p{background:var(--red);color:#fff;font-size:18px;padding:14px 28px}
+.btn.g{background:var(--pine);color:#fff}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.msg{text-align:center;font-size:14px;color:var(--soft);min-height:22px;margin-top:8px}
+.anim{animation:pop .35s ease-out}
+@keyframes pop{from{transform:scale(.96) rotate(-1deg);opacity:.4}to{transform:none;opacity:1}}
+section.list{margin-top:44px}
+section.list h2{font-size:28px;margin-bottom:4px}
+#allsec h2,#allsec>p{text-align:center}
+section.list>p{color:var(--soft);margin:0 0 14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.it{all:unset;cursor:pointer;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;display:flex;flex-direction:column;gap:4px}
+.it:hover{border-color:var(--red)}.it:focus-visible{outline:3px solid var(--gold)}
+.it b{font-family:Grandstander,sans-serif;font-size:18px;color:var(--red);line-height:1.15}
+.it span{font-size:14px;color:var(--soft);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.empty{color:var(--soft);font-style:italic}
+.saved li{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line)}
+.saved{list-style:none;padding:0;margin:0}
+.saved button{all:unset;cursor:pointer}
+.saved .o{flex:1;font-weight:700}
+.saved .x{width:36px;height:36px;display:grid;place-items:center;border-radius:50%;color:var(--soft)}
+.saved .x:hover{background:var(--mist)}
+.cal{margin-top:48px;background:var(--pine);border-radius:26px;padding:clamp(16px,3vw,28px);color:#fff}
+.cal h2{font-size:clamp(28px,4vw,38px)}
+.cal>p{margin:6px 0 16px;opacity:.92}
+.set{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr);gap:10px;margin-bottom:12px}
+@media(max-width:640px){.set{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.set .nm{grid-column:1/-1}}
+.set label{font-weight:800;font-size:13px;display:block;margin-bottom:4px}
+input[type=text],input[type=date],textarea,select{width:100%;font:16px/1.4 Nunito,sans-serif;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;min-height:44px}
+textarea{min-height:84px;resize:vertical}
+input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 16px}
+.bar .btn{background:rgba(255,255,255,.16);color:#fff}
+.bar .btn.w{background:#fff;color:var(--pine)}
+.days{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:10px}
+.pk{all:unset;cursor:pointer;background:var(--card);color:var(--ink);border-radius:14px;min-height:100px;padding:8px 10px;display:flex;flex-direction:column;gap:2px;position:relative}
+.pk .n{font-family:Grandstander,sans-serif;font-size:26px;color:var(--red);line-height:1}
+.pk .w{font-size:12px;color:var(--soft);font-weight:700}
+.pk .t{font-size:13px;line-height:1.25;font-weight:700;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.pk .t.e{color:var(--soft);font-style:italic;font-weight:600}
+.pk.done{background:var(--mist)}.pk.done .n::after{content:" ✓";color:var(--pine);font-size:17px}
+.pk[aria-current=true]{outline:3px solid var(--gold);outline-offset:-3px}
+.pk:focus-visible{outline:3px solid var(--gold)}
+.ed{background:var(--card);color:var(--ink);border-radius:20px;padding:clamp(16px,2.5vw,24px);margin-top:16px}
+.ed h3{font-size:26px;color:var(--red);margin-bottom:6px}
+.ed .l{display:block;font-weight:800;font-size:14px;margin:14px 0 6px}
+.pick{display:flex;gap:8px;flex-wrap:wrap}.pick select{flex:1 1 220px}
+.ck{list-style:none;margin:0;padding:0}
+.ck li{display:flex;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid var(--line)}
+.ck li span{flex:1}.ck li.got span{text-decoration:line-through;color:var(--soft)}
+.ck input{width:22px;height:22px;accent-color:var(--pine)}
+.ck .x{all:unset;cursor:pointer;width:34px;height:34px;display:grid;place-items:center;border-radius:50%;color:var(--soft)}
+.add{display:flex;gap:8px;margin-top:8px}
+.shop{background:var(--card);color:var(--ink);border-radius:20px;padding:clamp(16px,2.5vw,24px);margin-top:16px}
+.shop h3{font-size:22px;color:var(--pine);margin-bottom:6px}
+.shop .ck{columns:2 240px}.shop .ck li{break-inside:avoid}
+.addto{margin:18px auto 0;max-width:560px;display:grid;gap:10px;background:var(--mist);border-radius:16px;padding:14px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.two .btn{min-height:64px;line-height:1.2}
+.two #addChoose{background:var(--card);border:2px solid var(--pine);color:var(--pine)}
+.two .btn small{display:block;font-weight:700;opacity:.85;font-size:13px}
+.lnk{all:unset;cursor:pointer;justify-self:center;font-size:14px;color:var(--soft);text-decoration:underline;padding:6px}
+@media(max-width:420px){.two{grid-template-columns:1fr}}
+.nav{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:18px;position:relative}
+.nav a{font:800 15px Nunito,sans-serif;color:#fff;text-decoration:none;border:2px solid rgba(255,255,255,.6);border-radius:999px;padding:10px 18px;min-height:44px;display:inline-flex;align-items:center}
+.nav a[aria-current=page]{background:var(--gold);border-color:var(--gold);color:#3a2a00}
+.nav a:focus-visible{outline:3px solid #fff;outline-offset:2px}
+[data-view].off{display:none!important}
+.cal{margin-top:0}section.list#allsec{margin-top:8px}
+.hide{display:none!important}
+footer{text-align:center;color:var(--soft);font-size:13px;padding:0 16px 32px}
+@media(prefers-reduced-motion:reduce){.anim{animation:none}}
+</style></head><body>
+<header class="top">
+<svg class="snow" aria-hidden="true" viewBox="0 0 400 140" preserveAspectRatio="xMidYMid slice"><g fill="#fff" id="flakes"></g></svg>
+<h1>Elf on the Shelf Idea Generator</h1>
+<p>Over 100 ideas for when you forgot the elf again. Pull an idea, grab the props, copy the note. Or plan the whole month in your own elf calendar.</p>
+<nav class="nav" aria-label="Sections"><a href="#generator" data-v="generator">Idea generator</a><a href="#calendar" data-v="calendar">My elf calendar</a><a href="#all-ideas" data-v="all-ideas">All the ideas</a></nav>
+</header>
+<main class="wrap">
+<div data-view="generator all-ideas"><div class="chips" id="chips" role="group" aria-label="Filter ideas"></div>
+</div>
+<div data-view="generator"><article class="tag" id="tag" aria-live="polite">
+<div class="meta" id="meta"></div>
+<h2 id="title"></h2>
+<div class="cols">
+<div><p class="lab">The scene</p><p class="scene" id="scene"></p><p class="lab">You'll need</p><ul class="props" id="props"></ul></div>
+<div><p class="lab">The elf's note</p><div class="note" id="note"></div></div>
+</div>
+<div class="acts"><button class="btn p" id="next" type="button">Give me another idea</button><button class="btn g" id="copy" type="button">Copy note</button><button class="btn" id="save" type="button">Add to my calendar</button></div>
+<div class="addto hide" id="addto"><p class="lab" style="margin:0;text-align:center">Add it to which night?</p>
+<div class="two"><button class="btn g" id="addNext" type="button"></button><button class="btn" id="addChoose" type="button">I'll pick the night</button></div>
+<div class="pick hide" id="pickRow"><select id="addDate" aria-label="Choose a night"></select><button class="btn p" id="addPick" type="button" style="font-size:16px;padding:12px 20px">Add</button></div>
+<button class="lnk" id="addCancel" type="button">Cancel</button></div>
+<div class="msg" id="msg"></div>
+</article></div>
+<section class="cal" id="calsec" data-view="calendar"><h2>Make your own elf calendar</h2>
+<p>Plan an idea for every night, tick off props as you buy them and download the elf's notes ready to print. Saved on this device.</p>
+<div class="set"><div class="nm"><label for="cNames">Kids' names (for the notes)</label><input type="text" id="cNames" placeholder="e.g. Amelia and Jack"></div>
+<div><label for="cStart">First night</label><input type="date" id="cStart"></div><div><label for="cEnd">Last night</label><input type="date" id="cEnd"></div></div>
+<div class="bar"><button class="btn w" id="fill" type="button">Fill empty nights for me</button><button class="btn" id="dl" type="button">Download printable notes</button><button class="btn" id="clr" type="button">Clear calendar</button></div>
+<div class="msg" id="cmsg" style="color:#fff"></div>
+<div class="days" id="days"></div>
+<div class="ed hide" id="ed">
+<h3 id="eDate"></h3>
+<span class="l">Pick an idea</span>
+<div class="pick"><select id="ePick" aria-label="Choose an idea"></select><button class="btn" id="eRand" type="button">Surprise me</button></div>
+<label class="l" for="eTitle">Idea name</label><input type="text" id="eTitle" placeholder="Or write your own idea">
+<label class="l" for="eScene">The scene</label><textarea id="eScene"></textarea>
+<span class="l">Props</span><ul class="ck" id="eProps"></ul>
+<form class="add" id="eAdd"><input type="text" id="eProp" placeholder="Add a prop" aria-label="New prop"><button class="btn p" type="submit" style="font-size:16px;padding:10px 18px">Add</button></form>
+<label class="l" for="eNote">The elf's note</label><textarea id="eNote"></textarea>
+<div class="acts" style="justify-content:flex-start"><button class="btn g" id="eDone" type="button"></button><button class="btn" id="eDel" type="button">Clear this night</button></div>
+</div>
+<div class="shop"><h3>Props to get</h3><ul class="ck" id="shop"></ul></div>
+</section>
+<section class="list" data-view="all-ideas" id="allsec"><h2>All the ideas</h2><p id="count"></p><div class="grid" id="all"></div></section>
+</main>
+<footer>Made with Claude · ideas tested on real, very excited kids</footer>
+<script>
+{
+const $=id=>document.getElementById(id);
+const TAGS={quick:"Quick to set up",funny:"Funny",craft:"Activity",food:"Food",kind:"Kindness",tidy:"Low mess",arrival:"Arrival",bye:"Goodbye"};
+const I=[
+["Elf on the potty","The elf sits on a glass jar like a toilet, with Maltesers in the jar. Toilet roll and the kids' toothbrushes are next to him.",["Glass jar","Maltesers","Toilet roll","Old or spare toothbrushes"],"I hope you don't mind...\nbut I wiped my bum with your toothbrush!\nHee hee hee!",["funny","food"]],
+["The milk has gone bad","The elf is tied to the milk carton, which is covered in stickers, holding a sign.",["Milk","Stickers","String or ribbon","Paper sign"],"HELP!\nThe milk has gone bad!",["funny","quick","tidy"]],
+["Candy cane hunt","The elf has stolen candy canes off the tree and hidden them around the house.",["Candy canes"],"I took 6 candy canes from your tree and hid them!\nCan you find them all?",["quick","food","tidy"]],
+["The melted snowman","A puddle (white felt or tissue) with a little hat, scarf, carrot nose and twig arms in it. Leave a recipe card for melted snowman biscuits too.",["White felt or tissue","Mini hat, scarf, carrot, buttons, twigs","Biscuits, white icing, marshmallows, Smarties, writing icing"],"I bought you a snowman...\nbut he MELTED!\nWhy don't you try making your own?",["funny","food","craft"]],
+["Snowball fight","The elf hides behind a fort of tissue boxes or books, mid-fight with the kids' teddies. Snowballs everywhere.",["Cotton wool balls or white pom poms","Tissue boxes or books","Teddies"],"Your teddies started it, honest!\nLet's have a snowball fight!",["funny","craft"]],
+["Swinging from the lights","The elf hangs from the lights on a ribbon, mid-swing.",["Ribbon or string","LED fairy lights or a light that stays off"],"Wheeeee!\nLook how high I can swing!\nDon't tell Santa...",["quick","tidy"]],
+["Knitting a scarf","The elf is surrounded by wool and tiny knitting needles, with a finished scarf for the kids.",["A scarf","Ball of wool","Cocktail sticks as needles"],"I spent ALL night knitting you a scarf.\nI hope you like it!",["quick","tidy","kind"]],
+["Happy eggs","The elf has drawn smiley faces on every egg in the box.",["Box of eggs","Black marker pen"],"Your eggs looked SO sad...\nso I cheered them up!",["quick","funny","tidy"]],
+["Beware of the bears","The elf is surrounded by gummy bears, holding a warning sign.",["Gummy bears","Paper sign"],"BEWARE\nof the BEARS!",["quick","funny","food"]],
+["Stuck with plasters","The elf is stuck upside down on the mirror with colourful plasters.",["Colourful plasters"],"Oops! I found your plasters!\nNow I'm stuck... can you get me down?",["quick","funny","tidy"]],
+["Elf goes bowling","The elf is playing with a mini bowling set, pins knocked over. Great before a family bowling trip.",["Mini bowling set (or toilet rolls and a ball)"],"STRIKE!\nI've been practising all night.\nYour turn!",["quick","craft"]],
+["Bug hunt","The elf is terrified of a plastic cockroach. More are hidden around the house.",["Plastic bugs"],"AHHHHH! I see a BUG!\nThere are 4 more hiding... can you find them?",["funny","quick"]],
+["Make your own tree","The elf leaves a felt Christmas tree kit for the kids to build and decorate.",["Felt Christmas tree kit"],"I brought you your very own Christmas tree!\nCan you decorate it for me?",["craft","tidy"]],
+["Camp Elf","The elf has camped out overnight in a little tent with a torch and pretend campfire.",["Mini tent or a napkin over two pencils","Twigs and orange tissue"],"I went camping last night!\nI counted all the stars. Shhh... I'm still sleepy.",["craft","tidy"]],
+["Decorate your own ornaments","Plain baubles and craft bits are laid out for the kids to make their own decorations.",["Plain ornaments","Pens, paints, stickers","Craft glue"],"Your tree needs extra sparkle!\nCan you make your own ornaments today?",["craft"]],
+["Elf magic","The elf fans out a pack of cards next to a sealed envelope. The kids pick a card, then open the prediction.",["One-way force deck","Envelope","Prediction card"],"Pick a card, any card!\nDon't tell me... now open the envelope!",["funny","craft","tidy"]],
+["Googly eyes everywhere","The elf has stuck googly eyes on everything: the fridge, plants, cereal boxes, the lamp.",["Self-adhesive googly eyes"],"We've got our EYES on you!\nJust look around the house...",["funny","quick","tidy"]],
+["Pin the nose on the reindeer","The elf has set up a pin-the-nose game and had a go himself. Way off!",["Pin-the-nose game or reindeer picture","Blindfold"],"I tried to give him his nose back but I missed!\nCan you do better?",["craft","funny"]],
+["Let's bake","The elf has laid out cookie cutters and an apron.",["Cookie cutters","Biscuit or gingerbread ingredients"],"Let's bake some gingerbread cookies!\nSave one for me please!",["food","craft"]],
+["Duck hunt","Rubber ducks are hidden all over the house, with one golden or silver duck for a prize.",["Rubber ducks","A golden or silver duck","Small treat"],"My duck friends are hiding everywhere!\nFind the SILVER duck with no help and win a treat!",["funny","craft"]],
+["Christmas stamp art","The elf has been printing pictures with Christmas stamps and left the kit out.",["Christmas stamps","Ink pad","Paper"],"I've been making art all night!\nCan you make some pictures too?",["craft","quick"]],
+["Goodbye movie night","On Christmas Eve the elf leaves a goodbye letter and a hot chocolate kit for movie night.",["Hot chocolate","Marshmallows","Popcorn or sweets","A Christmas film"],"Tonight I fly home with Santa.\nI've had the BEST time with you!\nEnjoy your movie night. See you next year!",["food","kind","bye"]],
+["Zip line","The elf zip-lines across the room on a string, hanging from a candy cane.",["String","Candy cane or coat hanger","Tape"],"Wheeee! Best ride EVER!",["quick","funny","tidy"]],
+["Marshmallow bath","The elf relaxes in a bowl of mini marshmallows with a toothbrush for scrubbing.",["Bowl","Mini marshmallows"],"Ahhh, a nice warm bath before my big flight!",["quick","food","funny"]],
+["Gone fishing","The elf fishes in the sink or a bowl with a pencil rod, catching fish-shaped crackers or gummy fish.",["Pencil, string, paper clip","Fish crackers or gummy fish"],"I caught you breakfast!\nWell... a snack.",["quick","food","funny"]],
+["Snow angel","The elf has made a snow angel in flour (or icing sugar) on the kitchen worktop or a baking tray.",["Flour or icing sugar","Baking tray"],"It SNOWED in your kitchen!\nI made you a snow angel.",["quick","funny"]],
+["Door wrapped up","The kids' bedroom door is covered in wrapping paper like a giant present.",["Wrapping paper","Tape","Bow"],"Surprise!\nYou'll have to break out this morning!",["funny"]],
+["Mirror message","The elf has written a message on the bathroom mirror in dry-wipe pen or sticky notes.",["Dry-wipe pen or sticky notes"],"Good morning! ___ sleeps until Christmas!",["quick","tidy"]],
+["Story time","The elf is reading a Christmas book to a circle of teddies.",["Christmas book","Teddies"],"Shhh! It's story time.\nCan you read one to me tonight?",["quick","tidy","kind"]],
+["Stair sledging","The elf sledges down the stairs on a baking tray, with cotton wool snow.",["Baking tray or tray","Cotton wool"],"Look out below!",["quick","funny"]],
+["Breakfast surprise","The elf has turned the milk green with food colouring, or made a cereal snowman.",["Green food colouring","Cereal"],"I gave your milk some Christmas magic!",["quick","food","funny"]],
+["Toy prisoner","The elf is tied down by a toy army, like Gulliver, with string everywhere.",["String","Toy figures or Lego people"],"HELP!\nYour toys came alive and captured me!",["funny"]],
+["Paper snowflakes","Paper snowflakes are stuck all over the windows. Scissors and paper are ready for more.",["Paper","Scissors","Tape"],"I made it snow!\nCan you make some snowflakes too?",["craft","tidy"]],
+["Chilling in the fridge","The elf sits in the fridge on the frozen peas or next to the butter, wrapped in a tissue blanket.",["Tissue"],"It is SO hot here!\nI'm just chilling.",["quick","funny","tidy"]],
+["Kindness challenge","The elf leaves a card with a kind thing to do today: make a card for a teacher, help with dinner, share a toy.",["Card with a kindness task"],"Santa loves kindness most of all!\nToday's mission: do something kind for someone.",["kind","quick","tidy"]],
+["Letter to Santa","The elf leaves writing paper, envelopes and crayons to write to Santa.",["Paper","Envelope","Pens or crayons"],"I'm flying back to Santa tonight.\nWant me to take a letter?",["kind","craft","tidy"]],
+["Hide and seek","The elf has hidden somewhere tricky and left a clue.",["A clue card"],"I'm HIDING!\nClue: I'm somewhere cold...",["quick","tidy"]],
+["Game night","The elf is mid-game of Connect 4 or Snakes and Ladders against a teddy.",["A board game","Teddy"],"I'm losing to Teddy!\nCan you beat him for me?",["quick","tidy","craft"]],
+["Elf spa day","The elf relaxes with cucumber slices on his eyes and a cotton pad face mask.",["Cucumber","Cotton pads","Small towel"],"Even elves need a day off!",["quick","funny","food"]],
+["Flour footprints","Tiny footprints lead from the flour bag across the worktop to the elf.",["Flour"],"Oops! I made a bit of a mess...",["quick","funny"]],
+["Teddy doctor","The elf is a doctor, bandaging teddies with plasters and toilet roll.",["Toilet roll","Plasters","Teddies"],"Dr Elf is in!\nYour teddies all needed a check-up.",["funny","kind"]],
+["Doughnut tower","The elf has stacked Cheerios or mini doughnuts into a tower and is sitting on top.",["Mini doughnuts or Cheerios"],"I built a breakfast tower!\nYou can eat it now.",["quick","food"]],
+["Gift box arrival", "The elf pops out of a wrapped gift box under the tree on day one.", ["Small box", "Wrapping paper", "Bow"], "Surprise! I'm back from the North Pole!", ["arrival", "quick", "tidy"]],
+["Paper aeroplane arrival", "The elf has flown in on a paper aeroplane, with more planes scattered around.", ["Paper"], "Coming in to land! I flew all the way from the North Pole!", ["arrival", "craft", "tidy"]],
+["Welcome breakfast", "The elf sits at a breakfast spread with Christmas pancakes or doughnuts.", ["Breakfast treats", "Festive plates"], "I'm back! I made you a North Pole breakfast!", ["arrival", "food"]],
+["Balloon arrival", "The elf floats in holding a bunch of balloons tied to his hand.", ["Balloons", "String"], "Up, up and away... and I'm here!", ["arrival", "quick", "tidy"]],
+["Advent calendar delivery", "The elf arrives with an advent calendar for each child.", ["Advent calendars"], "I brought you something to count down to Christmas!", ["arrival", "food", "tidy"]],
+["Hot chocolate station", "The elf has set up mugs, hot chocolate powder and marshmallows for after dinner.", ["Hot chocolate", "Mugs", "Marshmallows"], "It's hot chocolate night! I set it all up for you.", ["food", "kind"]],
+["S'mores by candlelight", "The elf toasts a marshmallow on a stick over a (battery) tea light.", ["Marshmallow", "Cocktail stick", "Battery tea light"], "Midnight snack time!", ["quick", "food", "tidy"]],
+["Rainbow Skittles plate", "Skittles in a circle on a plate with a jug of warm water ready. Pour it in and watch the rainbow.", ["Skittles", "White plate", "Warm water"], "Want to see some elf magic?\nPour the water in the middle!", ["food", "craft", "quick"]],
+["Elf burrito", "The elf is wrapped up snugly in a tortilla.", ["Tortilla wrap"], "I was cold, so I made myself a blanket!", ["quick", "funny", "food"]],
+["Toastie elf", "The elf is sandwiched between two slices of bread.", ["Bread"], "Keeping toasty!", ["quick", "funny", "food"]],
+["Juice box straw", "The elf drinks juice through a straw stuck in an orange.", ["Orange", "Straw"], "Fresh juice! The best way to start the day.", ["quick", "funny", "food"]],
+["Wrapped fruit bowl", "All the fruit in the fruit bowl is individually gift-wrapped.", ["Wrapping paper", "Tape"], "I wrapped your fruit! Healthy presents!", ["funny", "food"]],
+["Ketchup message", "A message written in ketchup on a plate: \"Hi!\" or the number of sleeps left.", ["Ketchup", "Plate"], "Look what I wrote for you!", ["quick", "food", "funny"]],
+["Doughnut delivery", "The elf sits with a box of doughnuts and a sign: \"Donut worry, be happy!\"", ["Doughnuts"], "Donut worry, be happy!", ["quick", "food"]],
+["Candy cane golf", "The elf putts mini marshmallows into a cup using a candy cane golf club.", ["Candy cane", "Mini marshmallows", "Cup"], "FORE! Can you beat my score?", ["food", "funny", "craft"]],
+["Sprinkle angel", "The elf makes a snow angel in coloured sprinkles on a baking tray.", ["Sprinkles", "Baking tray"], "I made a rainbow angel!", ["quick", "food", "funny"]],
+["Popcorn bath", "The elf naps in a bowl of popcorn. Perfect before a movie night.", ["Popcorn", "Bowl"], "Movie night tonight? I've got the snacks!", ["quick", "food"]],
+["Microwave snowmen", "The elf leaves marshmallow snowmen in the microwave. 15 seconds and they puff up! (Adults only.)", ["Large marshmallows", "Writing icing"], "Ask a grown-up to zap my snowmen for 15 seconds!", ["food", "funny"]],
+["Grated carrot protest", "The elf has grated a carrot with a sign: \"Snowman nose rejection centre\".", ["Carrot", "Grater"], "I don't think the snowmen will be happy...", ["funny", "food"]],
+["Sprouts for breakfast", "The elf has put a bowl of Brussels sprouts at each place instead of cereal.", ["Brussels sprouts"], "Breakfast is served! Yum yum!\n(Only joking. Check the cupboard!)", ["funny", "food"]],
+["Cereal name", "The elf spells each child's name in cereal on the table.", ["Cereal"], "Can you read my breakfast message?", ["quick", "food"]],
+["Toilet-papered tree", "The Christmas tree is covered in toilet roll, with the elf holding the last roll.", ["Toilet roll"], "I thought your tree needed more decorations!", ["funny"]],
+["Moustache photos", "The elf has drawn moustaches on the family photos (dry-wipe pen on the glass).", ["Dry-wipe pen"], "Looking good, everyone!", ["quick", "funny", "tidy"]],
+["Clown noses", "Red pom poms stuck on everyone's noses in the family photos.", ["Red pom poms", "Blu Tack"], "Honk honk!", ["quick", "funny", "tidy"]],
+["Long legs", "The elf has extra-long legs made from wrapping paper tubes.", ["2 wrapping paper tubes"], "Look how TALL I am!", ["funny", "quick"]],
+["Stuck to the wall", "The elf is taped to the wall with washi tape and a sign saying \"Help!\"", ["Washi tape", "Paper sign"], "HELP!\nThe tape got me!", ["quick", "funny", "tidy"]],
+["Couch change hunt", "The elf is digging coins out of the sofa cushions.", ["A few coins"], "Saving up for Christmas presents!", ["quick", "funny", "tidy"]],
+["Vacuum disaster", "The elf is \"stuck\" in the end of the hoover hose.", ["Hoover"], "I tried to tidy up... and got sucked in!", ["quick", "funny", "tidy"]],
+["Flossing fail", "The elf is tangled up in dental floss next to the toothbrushes.", ["Dental floss"], "Is this how you floss?", ["quick", "funny", "tidy"]],
+["Underpants party", "The kids' underpants are strung across the room like bunting.", ["String", "Underpants", "Pegs"], "I decorated with your pants!", ["funny"]],
+["Time out", "The elf sits facing the wall with a sign: \"I'm in time out\".", ["Paper sign"], "I was a bit TOO naughty last night...", ["quick", "funny", "tidy"]],
+["Elf on strike", "The elf sits with a placard: \"Elf on strike! More cookies please!\"", ["Paper placard", "Cocktail stick"], "No more work until I get more cookies!", ["quick", "funny"]],
+["Blowing his nose", "The elf is surrounded by used tissues (scrunched up clean ones!).", ["Tissues"], "Achoo! I think I caught a North Pole cold.", ["quick", "funny", "tidy"]],
+["Hair salon", "The elf has styled all the dolls' hair (badly), with a hairbrush and clips.", ["Dolls", "Hair clips and bobbles"], "Elf Salon is open! Do you like their new looks?", ["funny"]],
+["Car wash", "The elf washes the toy cars with a sponge and a bowl of soapy water.", ["Toy cars", "Sponge", "Bowl"], "Elf's Car Wash: all cars sparkly for Christmas!", ["quick", "tidy"]],
+["Slinky stairs", "The elf rides a slinky down the stairs.", ["Slinky"], "Weeeee!", ["quick", "funny", "tidy"]],
+["Floor is lava", "Red and orange streamers cover the floor, with the elf perched on a cushion.", ["Red and orange streamers or paper"], "The floor is LAVA!\nCan you get across?", ["funny", "craft"]],
+["Shark attack", "The elf hangs over the sink on a string, with toy sharks below.", ["String", "Toy sharks or fish"], "Help! Sharks!", ["funny"]],
+["Ice ice baby", "The elf sits with a pile of ice cubes and sunglasses.", ["Ice cubes", "Mini sunglasses"], "Ice, ice baby!", ["quick", "funny"]],
+["Ceiling fan ride", "The elf rides the (switched off!) ceiling fan.", ["Ceiling fan"], "Spin me round!", ["quick", "funny", "tidy"]],
+["Clock hands", "The elf hangs off the hands of the clock.", ["A wall clock"], "Hurry up, Christmas!", ["quick", "funny", "tidy"]],
+["Upside-down jar", "The elf is trapped under an upside-down glass.", ["Glass"], "Help! I'm stuck!", ["quick", "funny", "tidy"]],
+["Hidden in the cupboard", "The elf peeks out of the cutlery drawer or snack cupboard.", ["Just the elf!"], "Peekaboo!", ["quick", "tidy"]],
+["Cup game", "Three upside-down cups. One hides the elf and a treat. Shuffle and guess!", ["3 cups", "A small treat"], "Which cup am I under?", ["quick", "craft", "food"]],
+["Scavenger hunt", "A trail of clue cards leads around the house to a small treat.", ["Clue cards", "Small treat"], "Follow my clues to find a surprise!", ["craft"]],
+["Noughts and crosses", "The elf plays noughts and crosses with a teddy, using sweets as Xs and Os.", ["Paper grid", "Sweets"], "Teddy keeps winning! Can you beat him?", ["quick", "food"]],
+["Paper chains", "Strips of coloured paper and glue for the kids to make paper chains.", ["Coloured paper strips", "Glue or tape"], "Let's make the house even more Christmassy!", ["craft"]],
+["Joke board", "The elf leaves Christmas jokes on a board or sticky notes.", ["Sticky notes or whiteboard"], "What do you call an elf who sings? A wrapper!", ["quick", "funny", "tidy"]],
+["Glow stick party", "The elf is having a neon party with glow sticks.", ["Glow sticks"], "Disco night at the North Pole! Want to join?", ["funny", "craft"]],
+["Grow dinosaurs", "The elf has left grow-in-water toys in a bowl to watch them grow.", ["Grow toys", "Bowl of water"], "Watch what happens over the next few days!", ["craft", "tidy"]],
+["Elf selfie", "The elf leaves a printed selfie of himself with the sleeping kids or the dog.", ["Printed photo"], "Look who I hung out with last night!", ["funny", "quick"]],
+["Portrait painter", "The elf sits at a little easel with a painting of the family.", ["Paper", "Paints"], "I painted your family portrait! Do you like it?", ["craft"]],
+["Secret code message", "A message in simple code (A=1, B=2...) for the kids to crack.", ["Paper with code"], "Can you crack my secret code?", ["craft", "tidy"]],
+["Hot chocolate sensory tub", "A tub of rice, pom-pom marshmallows and mugs to make pretend hot chocolate.", ["Rice", "Pom poms", "Mugs"], "Make me a pretend hot chocolate please!", ["craft"]],
+["Space mission", "The elf wears a tin foil space suit next to a cardboard rocket.", ["Tin foil", "Toilet roll rocket"], "3, 2, 1... blast off!", ["craft", "funny"]],
+["Dinosaur safari", "The elf rides a toy dinosaur, with more dinos lined up.", ["Toy dinosaurs"], "I went on a dinosaur safari!", ["quick", "tidy"]],
+["Toy repair shop", "The elf has set up a workshop fixing broken toys with toy tools.", ["Toy tools", "A few toys"], "Santa's workshop training!", ["quick", "tidy"]],
+["Toy donation box", "The elf leaves an empty box with a note to fill it with toys to give away.", ["Cardboard box"], "Some children don't have many toys. Can you fill this box to share?", ["kind", "tidy"]],
+["Cards for neighbours", "The elf leaves card-making supplies to make Christmas cards for the neighbours.", ["Card", "Pens and stickers"], "Let's make someone smile today!", ["kind", "craft"]],
+["Bake for someone", "The elf suggests baking a treat for someone who helps the family: a teacher, helper or neighbour.", ["Baking ingredients"], "Who could we bake something for today?", ["kind", "food"]],
+["Thank-you notes", "The elf leaves thank-you notes for the kids to give the bin men, the guard or the bus driver.", ["Paper", "Pens"], "Let's say thank you to the people who help us!", ["kind", "craft", "tidy"]],
+["Hug challenge", "The elf holds a sign: \"Give 10 hugs today!\"", ["Paper sign"], "Today's mission: give 10 hugs!", ["kind", "quick", "tidy"]],
+["Treats for the dog", "The elf leaves a dog treat with a note to give the pet a special Christmas treat.", ["Dog treats"], "Don't forget your furry friends!", ["kind", "quick", "tidy"]],
+["Kind compliments jar", "The elf leaves a jar and paper to fill with nice things about each family member.", ["Jar", "Paper slips"], "Write something kind about everyone in your family!", ["kind", "craft", "tidy"]],
+["Report card", "The elf leaves a Nice List report card for each child before leaving.", ["Printed report card"], "I've sent my report to Santa... you're on the NICE list!", ["bye", "kind", "tidy"]],
+["Packed suitcases", "The elf waits by the door with tiny packed suitcases.", ["Small boxes as suitcases"], "My bags are packed. Thank you for having me!", ["bye", "quick", "tidy"]],
+["Reindeer food", "The elf leaves a bag of oats (and edible glitter) to sprinkle outside for the reindeer.", ["Oats", "Edible glitter", "Small bag"], "Sprinkle this outside tonight so the reindeer can find you!", ["bye", "food", "kind"]],
+["Christmas Eve PJs", "The elf leaves new Christmas pyjamas as a goodbye present.", ["Christmas pyjamas"], "Something cosy for Christmas Eve!", ["bye", "kind", "tidy"]],
+["Postcard from home", "After Christmas, a postcard arrives from the North Pole saying the elf got home safely.", ["Postcard"], "I made it home! I miss you already.", ["bye", "kind", "tidy"]]
+];
+const IDEAS=I.map((r,i)=>({id:i,title:r[0],scene:r[1],props:r[2],note:r[3],tags:r[4]}));
+let on=new Set(),cur=null,recent=[];
+
+let f="";for(let i=0;i<46;i++)f+=`<circle cx="${(i*89)%400}" cy="${(i*47)%140}" r="${1+(i%3)}"/>`;$("flakes").innerHTML=f;
+$("chips").innerHTML='<span class="fl">Filter the ideas</span>'+Object.entries(TAGS).map(([k,v])=>`<button class="chip lt" type="button" data-k="${k}" aria-pressed="false">${v}</button>`).join("");
+
+function pool(){return IDEAS.filter(x=>[...on].every(t=>x.tags.includes(t)))}
+function show(x,anim){cur=x;
+ $("meta").innerHTML=x.tags.map(t=>`<span class="pill">${TAGS[t]}</span>`).join("");
+ $("title").textContent=x.title;$("scene").textContent=x.scene;
+ $("props").innerHTML=x.props.map(p=>`<li>${p}</li>`).join("");
+ $("note").textContent=x.note+"\n\nLove, your Elf x";
+ $("msg").textContent="";$("addto").classList.add("hide");
+ if(anim){const t=$("tag");t.classList.remove("anim");void t.offsetWidth;t.classList.add("anim")}}
+function next(){const p=pool();if(!p.length){$("msg").textContent="No ideas match all those filters. Try turning one off.";return}
+ let c=p.filter(x=>!recent.includes(x.id)&&(!cur||x.id!==cur.id));if(!c.length)c=p.filter(x=>!cur||x.id!==cur.id);if(!c.length)c=p;
+ const x=c[Math.floor(Math.random()*c.length)];recent.push(x.id);if(recent.length>Math.min(15,IDEAS.length-1))recent.shift();show(x,true)}
+function renderAll(){const p=pool();$("count").textContent=`${p.length} idea${p.length===1?"":"s"}${on.size?" matching your filters":""}. Tap one to open it.`;
+ $("all").innerHTML=p.map(x=>`<button class="it" data-o="${x.id}"><b>${x.title}</b><span>${x.scene}</span></button>`).join("")}
+
+$("chips").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;const k=b.dataset.k;on.has(k)?on.delete(k):on.add(k);b.setAttribute("aria-pressed",on.has(k));renderAll();if(cur&&!pool().includes(cur))next()});
+$("next").addEventListener("click",next);
+$("copy").addEventListener("click",async()=>{try{await navigator.clipboard.writeText($("note").textContent);$("msg").textContent="Note copied. Paste it anywhere to print."}catch(e){$("msg").textContent="Couldn't copy here. Select the note text and copy it instead."}});
+function addTo(k){C.days[k]=fromIdea(cur);persist();renderCal();$("addto").classList.add("hide");$("msg").innerHTML="Added \u201c"+esc(cur.title)+"\u201d to "+esc(fmt(k))+". <a href=\"#calendar\" style=\"color:var(--red);font-weight:800\">See my calendar</a>"}
+$("save").addEventListener("click",()=>{if(!cur)return;const ds=dates();if(!ds.length){$("msg").textContent="Set your first and last night in My elf calendar first.";return}
+ const nf=ds.find(d=>!C.days[d]);
+ $("addDate").innerHTML=ds.map(k=>`<option value="${k}"${k===nf?" selected":""}>${esc(fmt(k))}${C.days[k]?" (replaces: "+esc(C.days[k].title||"your idea")+")":" (free)"}</option>`).join("");
+ $("addNext").disabled=!nf;$("addNext").innerHTML=nf?"Next free night<small>"+esc(fmt(nf))+"</small>":"No free nights left";
+ $("pickRow").classList.add("hide");$("addChoose").classList.remove("hide");$("addto").classList.remove("hide");$("msg").textContent=""});
+$("addPick").addEventListener("click",()=>{const k=$("addDate").value;if(k)addTo(k)});
+$("addNext").addEventListener("click",()=>{const k=dates().find(d=>!C.days[d]);if(k)addTo(k)});
+$("addChoose").addEventListener("click",()=>{$("pickRow").classList.remove("hide");$("addDate").focus()});
+$("addCancel").addEventListener("click",()=>$("addto").classList.add("hide"));
+$("all").addEventListener("click",e=>{const o=e.target.closest("[data-o]");if(o){show(IDEAS[+o.dataset.o],true);location.hash="generator"}});
+
+/* ---------- calendar ---------- */
+const esc=t=>String(t??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const Y=new Date().getFullYear();
+let C={names:"",start:Y+"-12-01",end:Y+"-12-24",days:{}};
+try{const v=JSON.parse(localStorage.getItem("elfCal")||"null");if(v&&typeof v==="object"&&v.days)C={...C,...v}}catch(e){}
+let canStore=true;function persist(){try{localStorage.setItem("elfCal",JSON.stringify(C))}catch(e){if(canStore){canStore=false;$("cmsg").textContent="This browser can't save, so your calendar will be lost when you close the page."}}}
+const pd=s=>{const[a,b,c]=s.split("-").map(Number);return new Date(a,b-1,c)};
+const key=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+function dates(){const out=[];if(!C.start||!C.end)return out;let d=pd(C.start);const e=pd(C.end);while(d<=e&&out.length<62){out.push(key(d));d.setDate(d.getDate()+1)}return out}
+const fmt=k=>pd(k).toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"});
+const fromIdea=x=>({idea:x.id,title:x.title,scene:x.scene,props:x.props.map(p=>({name:p,got:false})),note:x.note,done:false});
+let sel=null;
+function renderCal(){
+ const ds=dates();
+ $("days").innerHTML=ds.length?ds.map(k=>{const v=C.days[k],d=pd(k);return `<button class="pk${v&&v.done?" done":""}" data-k="${k}" aria-current="${k===sel}"><span class="n">${d.getDate()}</span><span class="w">${d.toLocaleDateString("en-GB",{weekday:"short"})}</span><span class="t${v?"":" e"}">${v?esc(v.title||"Untitled idea"):"Tap to plan"}</span></button>`}).join(""):'<p>Choose a first and last night above.</p>';
+ const items=[];ds.forEach(k=>{const v=C.days[k];if(v)v.props.forEach((p,i)=>items.push(`<li class="${p.got?"got":""}"><input type="checkbox" data-sk="${k}" data-si="${i}" ${p.got?"checked":""} aria-label="Got ${esc(p.name)}"><span>${esc(p.name)} <small style="color:var(--soft)">· ${fmt(k)}</small></span></li>`))});
+ $("shop").innerHTML=items.length?items.join(""):'<li><span style="color:var(--soft)">Plan some nights and their props will appear here.</span></li>';
+ if(sel&&ds.includes(sel))renderEd(false);else{sel=null;$("ed").classList.add("hide")}
+}
+function renderEd(fields){
+ const v=C.days[sel];$("ed").classList.remove("hide");$("eDate").textContent=pd(sel).toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long"});
+ $("ePick").value=v&&v.idea!=null?String(v.idea):"";
+ if(fields){$("eTitle").value=v?v.title:"";$("eScene").value=v?v.scene:"";$("eNote").value=v?v.note:""}
+ const ps=v?v.props:[];$("eProps").innerHTML=ps.length?ps.map((p,i)=>`<li class="${p.got?"got":""}"><input type="checkbox" data-i="${i}" ${p.got?"checked":""} aria-label="Got ${esc(p.name)}"><span>${esc(p.name)}</span><button class="x" type="button" data-d="${i}" aria-label="Remove ${esc(p.name)}">×</button></li>`).join(""):'<li><span style="color:var(--soft)">No props yet</span></li>';
+ $("eDone").textContent=v&&v.done?"Done ✓ (tap to undo)":"Mark as done";$("eDone").disabled=!v;$("eDel").disabled=!v;
+}
+const blankDay=()=>({idea:null,title:"",scene:"",props:[],note:"",done:false});
+const day=()=>C.days[sel]||(C.days[sel]=blankDay());
+$("ePick").innerHTML='<option value="">Choose from the idea bank…</option>'+IDEAS.map(x=>`<option value="${x.id}">${esc(x.title)}</option>`).join("");
+$("days").addEventListener("click",e=>{const b=e.target.closest(".pk");if(!b)return;sel=b.dataset.k;renderCal();renderEd(true);$("ed").scrollIntoView({behavior:"smooth",block:"nearest"})});
+$("ePick").addEventListener("change",e=>{if(e.target.value==="")return;C.days[sel]=fromIdea(IDEAS[+e.target.value]);persist();renderCal();renderEd(true)});
+$("eRand").addEventListener("click",()=>{const used=new Set(Object.values(C.days).map(v=>v.idea));let c=IDEAS.filter(x=>!used.has(x.id));if(!c.length)c=IDEAS;C.days[sel]=fromIdea(c[Math.floor(Math.random()*c.length)]);persist();renderCal();renderEd(true)});
+[["eTitle","title"],["eScene","scene"],["eNote","note"]].forEach(([id,f])=>$(id).addEventListener("input",e=>{day()[f]=e.target.value;persist();if(f==="title")renderCal()}));
+$("eProps").addEventListener("change",e=>{const i=e.target.dataset.i;if(i==null)return;day().props[i].got=e.target.checked;persist();renderCal()});
+$("eProps").addEventListener("click",e=>{const i=e.target.dataset.d;if(i==null)return;day().props.splice(+i,1);persist();renderCal()});
+$("eAdd").addEventListener("submit",e=>{e.preventDefault();const t=$("eProp").value.trim();if(!t)return;$("eProp").value="";day().props.push({name:t,got:false});persist();renderCal()});
+$("eDone").addEventListener("click",()=>{if(!C.days[sel])return;C.days[sel].done=!C.days[sel].done;persist();renderCal()});
+$("eDel").addEventListener("click",()=>{delete C.days[sel];persist();renderCal();renderEd(true)});
+$("shop").addEventListener("change",e=>{const k=e.target.dataset.sk;if(!k)return;C.days[k].props[+e.target.dataset.si].got=e.target.checked;persist();renderCal()});
+$("cNames").value=C.names;$("cStart").value=C.start;$("cEnd").value=C.end;
+$("cNames").addEventListener("input",e=>{C.names=e.target.value;persist()});
+["cStart","cEnd"].forEach(id=>$(id).addEventListener("change",()=>{const a=$("cStart").value,b=$("cEnd").value;if(a&&b&&a>b){$("cmsg").textContent="The last night needs to be after the first.";return}$("cmsg").textContent="";C.start=a;C.end=b;persist();renderCal()}));
+$("fill").addEventListener("click",()=>{const used=new Set(Object.values(C.days).map(v=>v.idea));let pool=IDEAS.filter(x=>!used.has(x.id)).sort(()=>Math.random()-.5);let n=0;dates().forEach(k=>{if(!C.days[k]){if(!pool.length)pool=[...IDEAS].sort(()=>Math.random()-.5);C.days[k]=fromIdea(pool.pop());n++}});persist();renderCal();$("cmsg").textContent=n?`Filled ${n} night${n===1?"":"s"}. Tap any night to swap it.`:"Every night already has an idea."});
+let armed=false;$("clr").addEventListener("click",()=>{if(!armed){armed=true;$("clr").textContent="Tap again to clear everything";setTimeout(()=>{armed=false;$("clr").textContent="Clear calendar"},4000);return}armed=false;$("clr").textContent="Clear calendar";C.days={};sel=null;persist();renderCal();$("cmsg").textContent="Calendar cleared."});
+function printable(){const ds=dates().filter(k=>C.days[k]&&C.days[k].note.trim());const greet=C.names.trim()?"Dear "+esc(C.names.trim())+",":"";
+ const cards=ds.map((k,i)=>{const v=C.days[k],col=i%2?"#c4202f":"#1f5c3a";return `<div class="c" style="--c:${col}"><div class="in"><span class="d">${esc(fmt(k))}</span><div class="b">${greet?`<p class="g">${greet}</p>`:""}${esc(v.note).split("\n").map(l=>`<p>${l}</p>`).join("")}<p class="s">Love, your Elf x</p></div></div></div>`});
+ const pages=[];for(let i=0;i<cards.length;i+=4)pages.push(`<section class="pg">${cards.slice(i,i+4).join("")}</section>`);
+ return `<!DOCTYPE html><html><head><meta charset="utf-8"><title>Elf notes</title><link href="https://fonts.googleapis.com/css2?family=Patrick+Hand&family=Nunito:wght@800&display=swap" rel="stylesheet"><style>@page{size:A4;margin:0}*{box-sizing:border-box}body{margin:0;font-family:"Patrick Hand",cursive;-webkit-print-color-adjust:exact;print-color-adjust:exact}.pg{width:210mm;height:297mm;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;page-break-after:always;outline:1px dashed #bbb}.c{padding:6mm;border:1px dashed #ccc}.in{height:100%;border:4mm solid var(--c);border-radius:6mm;display:flex;flex-direction:column;align-items:center;padding:6mm 8mm;text-align:center}.d{font:800 11pt Nunito,sans-serif;background:var(--c);color:#fff;border-radius:99px;padding:1mm 4mm}.b{flex:1;display:flex;flex-direction:column;justify-content:center;font-size:19pt;line-height:1.25;color:#1d2a22}.b p{margin:0 0 3mm}.s{color:var(--c);font-size:21pt}.tip{font:14px sans-serif;padding:12px;background:#fff8d6}@media print{.tip{display:none}}</style></head><body><div class="tip">Print this page (Ctrl/Cmd + P) on A4, then cut along the dashed lines.</div>${pages.join("")}</body></html>`}
+(async()=>{let dlc=null;try{dlc=window.claude&&window.claude.use?await window.claude.use("downloads"):null}catch(e){}
+ $("dl").addEventListener("click",async()=>{if(!dates().some(k=>C.days[k]&&C.days[k].note.trim())){$("cmsg").textContent="Plan some nights first, then download their notes.";return}
+  if(!dlc){try{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([printable()],{type:"text/html"}));a.download="elf-notes.html";document.body.appendChild(a);a.click();a.remove();$("cmsg").textContent="Downloaded! Open the file and print it on A4: 4 notes per page."}catch(e){$("cmsg").textContent="Downloads aren't available here."}return}
+  try{await dlc.save({filename:"elf-notes.html",data:printable()});$("cmsg").textContent="Downloaded! Open the file and print it on A4: 4 notes per page."}catch(e){$("cmsg").textContent="The download didn't go through. Try again."}});
+})();
+const VIEWS=["generator","calendar","all-ideas"];
+function route(){const h=location.hash.slice(1);const v=VIEWS.includes(h)?h:"generator";
+ document.querySelectorAll("[data-view]").forEach(el=>el.classList.toggle("off",!el.dataset.view.split(" ").includes(v)));
+ document.querySelectorAll(".nav a").forEach(a=>{if(a.dataset.v===v)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
+ }
+addEventListener("hashchange",()=>{route();window.scrollTo(0,0)});
+renderAll();renderCal();next();route();
+}
+</script>
+</body></html>
